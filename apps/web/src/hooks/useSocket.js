@@ -219,8 +219,9 @@ export const useSocket = () => {
 
         // 跨房间防护:离线操作属于其他同步链时不得推送到当前链
         // (切链后旧链密钥已不可用,残留操作只会把旧链内容送进新链)。
-        // 直接丢弃并计数,由调用方提示用户。
-        if (operation.roomId && operation.roomId !== keysRef.current.roomId) {
+        // 缺失 roomId 的旧版本队列条目同样按未知链处理并丢弃,宁可不推送
+        // 也不冒把旧链内容送进新链的风险。
+        if (operation.roomId !== keysRef.current.roomId) {
           dropped++;
           return { success: true, dropped: true };
         }

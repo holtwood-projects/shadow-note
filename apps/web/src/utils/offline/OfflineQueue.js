@@ -20,6 +20,7 @@ class OfflineQueue {
      * @param {string} operation.type - 操作类型: 'create' | 'update' | 'delete'
      * @param {string} operation.noteId - 笔记ID
      * @param {string} operation.notebookId - 笔记本ID
+     * @param {string} operation.roomId - 入队时所在同步链；用于切换链路后丢弃旧链操作
      * @param {any} operation.data - 操作数据
      */
     async enqueue(operation) {
@@ -28,6 +29,7 @@ class OfflineQueue {
             type: operation.type,
             noteId: operation.noteId,
             notebookId: operation.notebookId,
+            roomId: operation.roomId,
             data: operation.data,
             timestamp: Date.now(),
             retries: 0,

@@ -7,7 +7,13 @@
 
 ## [Unreleased]
 
-_(暂无)_
+### Fixed
+- Docker 构建与 `.env.example` 的 `VITE_PBKDF2_ITERATIONS` 默认值由 10000 改为 310000，与源码默认值及 OWASP 2023 建议一致。此前自部署实例会被钳到 100000，实际强度约为默认值的三分之一。
+- 补全 v2.3.0 跨房间修复：`OfflineQueue.enqueue` 此前未把调用方传入的
+  `roomId` 写进队列条目，`processQueuedOperations` 的跨链校验因此是死代码，
+  旧链离线编辑仍会以新链密钥推送。现在队列条目保留 `roomId` 并随存储持久化；
+  缺失 `roomId` 的旧版本条目按未知链丢弃（宁可丢弃也不误推送）。新增
+  enqueue→processQueue 的回归测试，断言 `roomId` 原样到达处理器。
 
 ## [v2.3.0] - 2026-09-28
 ### Added

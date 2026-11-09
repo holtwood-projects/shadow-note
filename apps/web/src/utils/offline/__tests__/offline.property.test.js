@@ -430,4 +430,20 @@ describe('Offline Queue Property Tests', () => {
       expect(size).toBe(0);
     });
   });
+
+  describe('Offline queue roomId preservation', () => {
+    it('should keep roomId so processQueuedOperations can drop old-chain edits', async () => {
+      await queue.enqueue({ type: 'update', data: 'old-chain', roomId: 'room-old' });
+
+      const [op] = await queue.getAll();
+      expect(op.roomId).toBe('room-old');
+
+      const processedRoomIds = [];
+      await queue.processQueue(async queued => {
+        processedRoomIds.push(queued.roomId);
+        return true;
+      });
+      expect(processedRoomIds).toEqual(['room-old']);
+    });
+  });
 });
