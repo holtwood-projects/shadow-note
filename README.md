@@ -4,54 +4,58 @@
 
 # ShadowNote
 
-A zero-knowledge real-time note synchronization system — end-to-end encrypted, the server only relays ciphertext and cannot see the content; lightweight self-hosting, no account required.
+A small end-to-end encrypted note synchronization app. Notes are encrypted in the browser; the server stores and relays ciphertext but does not have the key. It is designed for lightweight self-hosting and does not use traditional accounts.
 
-![Browser window frame](./docs/screenshots/browser.png)
+![ShadowNote in the browser](./docs/screenshots/browser.png)
 
-## Features
+## How it works
 
-- **End-to-end encryption**: AES-256-GCM, the server only relays ciphertext
-- **12-word mnemonic recovery**: BIP39, sync keys across devices
-- **Real-time sync**: WebSocket + Socket.IO, offline-first, multi-device collaboration
-- **Conflict resolution**: three-way merge with a manual resolution UI
+- AES-256-GCM encryption on the client
+- A 12-word BIP39 mnemonic is used to recover and synchronize keys across devices
+- Real-time updates over Socket.IO, with offline-first behavior
+- Conflict detection with a manual resolution interface
+- Redis primary storage with SQLite fallback in the default deployment
 
-## Quick Start (Self-Hosting)
+Keep the mnemonic safe. It never leaves your device, and neither the server nor the project maintainer can recover notes without it.
 
-One command brings up the full stack — frontend, sync API, and Redis with AOF persistence:
+## Self-host
+
+Requires Docker. One command starts the frontend, sync API, and Redis persistence:
 
 ```bash
 docker compose up -d --build
-# open http://localhost:8080
 ```
 
-The built-in nginx serves the SPA and reverse-proxies `/socket.io` to the API on the same origin, so there is no CORS setup and no second port to expose. Put your TLS reverse proxy in front for production (one-line Caddy config, or an nginx snippet — see the [self-hosting guide](./docs/self-hosting.md)).
+Open <http://localhost:8080>.
+
+The bundled nginx serves the SPA and proxies `/socket.io` to the API on the same origin, so there is no extra CORS setup. For production, put your TLS proxy in front and adjust the public origin, port, and log level in `.env`; see `.env.example` and [docs/self-hosting.md](./docs/self-hosting.md).
 
 ```text
-browser ──HTTPS──> your reverse proxy ──> web (nginx: SPA + /socket.io proxy)
-                                              └──> api (Express + Socket.IO) ──> redis (AOF) / sqlite
+browser ──HTTPS──> reverse proxy ──> web (nginx SPA + /socket.io proxy)
+                                      └──> api (Express + Socket.IO) ──> redis / sqlite
 ```
 
-Key knobs live in `.env` (see [.env.example](./.env.example)): public origin for CORS, published port, log level.
+## Develop
 
-> Remember: the 12-word mnemonic shown when you create a note chain is the only key to the notes. It never leaves your device — the server cannot recover it, and neither can we.
-
-## Development
+Requires Node.js 20 or newer.
 
 ```bash
-# 后端（http://localhost:3002）
+# API: http://localhost:3002
 cd apps/api && npm ci && npm start
 
-# 前端（http://localhost:5173）
+# Web: http://localhost:5173
 cd apps/web && npm ci && npm run dev
 ```
 
+Checks:
+
 ```bash
-npm test    # 全部测试
+npm test
 npm run lint
 npm run build
 ```
 
-See [docs/self-hosting.md](./docs/self-hosting.md) for deployment, [ARCHITECTURE.md](./ARCHITECTURE.md) for the architecture, and [CHANGELOG.md](./CHANGELOG.md) for the changelog.
+Architecture notes are in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## License
 
@@ -64,55 +68,59 @@ See [docs/self-hosting.md](./docs/self-hosting.md) for deployment, [ARCHITECTURE
 
 # ShadowNote / 影子笔记
 
-零知识的实时笔记同步系统——端到端加密，服务器只转发密文、看不见内容；轻量自托管，无需账号。
+一个小型端到端加密笔记同步应用。笔记在浏览器里加密，服务器只存储和转发密文、拿不到密钥。项目面向轻量自托管，不使用传统账号体系。
 
-![浏览器窗口框](./docs/screenshots/browser.png)
+![浏览器中的 ShadowNote](./docs/screenshots/browser.png)
 
-## 特性
+## 工作方式
 
-- **端到端加密**：AES-256-GCM，服务器只转发密文
-- **12 词助记词恢复**：BIP39，跨设备同步密钥
-- **实时同步**：WebSocket + Socket.IO，离线优先，多设备协作
-- **冲突解决**：三路合并，手动解决 UI
+- 客户端使用 AES-256-GCM 加密
+- 用 12 个 BIP39 助记词恢复密钥，并在多设备间同步
+- 通过 Socket.IO 实时同步，离线时也能先写后同步
+- 冲突检测和手动处理界面
+- 默认部署以 Redis 为主存储，SQLite 作为故障回退
 
-## 快速开始（自部署）
+请妥善保存助记词。它不会离开你的设备；没有它，服务器和项目维护者都无法恢复笔记。
 
-一条命令拉起完整技术栈——前端、同步 API、Redis（AOF 持久化）：
+## 自部署
+
+需要 Docker。下面这条命令会同时启动前端、同步 API 和 Redis 持久化：
 
 ```bash
 docker compose up -d --build
-# 打开 http://localhost:8080
 ```
 
-内置 nginx 托管前端静态文件，并把 `/socket.io` 同源反向代理到 API：无需配置 CORS，也无需暴露第二个端口。生产环境把你的 TLS 反向代理放在前面即可（Caddy 一行配置、nginx 若干行，见[自部署指南](./docs/self-hosting.md)）。
+打开 <http://localhost:8080>。
+
+内置 nginx 会托管前端页面，并把 `/socket.io` 代理到同源的 API，因此不需要额外处理 CORS。正式部署时，请在前面放 TLS 反向代理，并按 `.env.example` 调整公开域名、端口和日志级别；详细说明见 [docs/self-hosting.md](./docs/self-hosting.md)。
 
 ```text
-浏览器 ──HTTPS──> 你的反向代理 ──> web（nginx：SPA + /socket.io 反代）
-                                        └──> api（Express + Socket.IO）──> redis（AOF）/ sqlite
+浏览器 ──HTTPS──> 反向代理 ──> web（nginx 静态页 + /socket.io 代理）
+                                 └──> api（Express + Socket.IO）──> redis / sqlite
 ```
-
-主要配置在 `.env`（见 [.env.example](./.env.example)）：CORS 用的站点来源、对外端口、日志级别。
-
-> 提醒：创建笔记链时显示的 12 词助记词是笔记的唯一钥匙，它只存在于你的设备上——服务器无法找回，我们也一样。
 
 ## 本地开发
 
+需要 Node.js 20 或更高版本。
+
 ```bash
-# 后端（http://localhost:3002）
+# 后端：http://localhost:3002
 cd apps/api && npm ci && npm start
 
-# 前端（http://localhost:5173）
+# 前端：http://localhost:5173
 cd apps/web && npm ci && npm run dev
 ```
 
+检查命令：
+
 ```bash
-npm test    # 全部测试
+npm test
 npm run lint
 npm run build
 ```
 
-部署详见 [docs/self-hosting.md](./docs/self-hosting.md)，架构见 [ARCHITECTURE.md](./ARCHITECTURE.md)，变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+架构说明见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
 
-## 许可
+## 许可证
 
 [MIT](./LICENSE)
