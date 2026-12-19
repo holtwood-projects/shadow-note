@@ -53,7 +53,7 @@ class LocalStorageAdapter extends ClientStorage {
             localStorage.setItem(testKey, 'test');
             localStorage.removeItem(testKey);
             return true;
-        } catch (error) {
+        } catch {
             return false;
         }
     }

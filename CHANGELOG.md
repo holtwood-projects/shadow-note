@@ -7,6 +7,9 @@
 
 ## [Unreleased]
 
+### Security
+- 升级前后端脆弱依赖链：后端 Jest 30 / ESLint 9，并强制 `glob`、`minimatch` 与 `tar` 使用已修复版本；前端升级 Vitest 4.1.12 / ESLint 9，并强制 `postcss-selector-parser` 使用已修复版本。两端 `npm audit` 当前均为 0。
+
 ### Fixed
 - Docker Compose 的 web 健康检查改用 `http://127.0.0.1/`。容器内 `localhost` 同时解析到 IPv4/IPv6，而 nginx 默认只监听 IPv4，原先使用 `localhost` 会把正常运行的实例误判为 unhealthy。
 - Docker 构建与 `.env.example` 的 `VITE_PBKDF2_ITERATIONS` 默认值由 10000 改为 310000，与源码默认值及 OWASP 2023 建议一致。此前自部署实例会被钳到 100000，实际强度约为默认值的三分之一。

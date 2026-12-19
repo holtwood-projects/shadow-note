@@ -86,7 +86,7 @@ app.get('/stats', async (req, res) => {
         roomCount: fullStats.current?.roomCount ?? null,
         totalKeys: fullStats.current?.totalKeys ?? null,
       };
-    } catch (error) {
+    } catch {
       stats.persistence = { error: 'stats unavailable' };
     }
   }

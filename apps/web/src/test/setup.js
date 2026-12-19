@@ -39,12 +39,19 @@ const localStorageMock = (() => {
     };
 })();
 
-global.localStorage = localStorageMock;
+Object.defineProperty(globalThis, 'localStorage', {
+    value: localStorageMock,
+    configurable: true,
+    writable: true,
+});
 
 // Mock navigator.storage
-global.navigator.storage = {
-    estimate: vi.fn().mockResolvedValue({
-        usage: 1024 * 1024, // 1MB
-        quota: 100 * 1024 * 1024, // 100MB
-    }),
-};
+Object.defineProperty(globalThis.navigator, 'storage', {
+    value: {
+        estimate: vi.fn().mockResolvedValue({
+            usage: 1024 * 1024, // 1MB
+            quota: 100 * 1024 * 1024, // 100MB
+        }),
+    },
+    configurable: true,
+});

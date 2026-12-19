@@ -20,11 +20,11 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:property": "jest --testPathPattern=property.test.js",
+    "test:property": "jest --testPathPatterns=property.test.js",
     "start": "node index.js",
     "dev": "node index.js",
-    "lint": "eslint . --ext .js --report-unused-disable-directives --max-warnings 0",
-    "lint:fix": "eslint . --ext .js --fix",
+    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.js\"",
     "format:check": "prettier --check \"**/*.js\""
   },
@@ -37,9 +37,18 @@
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {
-    "eslint": "^8.57.1",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
     "fast-check": "^3.15.0",
-    "jest": "^29.7.0",
+    "globals": "^15.15.0",
+    "jest": "^30.5.2",
     "supertest": "^6.3.3"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "test-exclude": {
+      "minimatch": "^11.0.8"
+    },
+    "tar": "^8.1.10"
   }
 }
