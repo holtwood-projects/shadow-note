@@ -8,6 +8,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Docker Compose 的 web 健康检查改用 `http://127.0.0.1/`。容器内 `localhost` 同时解析到 IPv4/IPv6，而 nginx 默认只监听 IPv4，原先使用 `localhost` 会把正常运行的实例误判为 unhealthy。
 - Docker 构建与 `.env.example` 的 `VITE_PBKDF2_ITERATIONS` 默认值由 10000 改为 310000，与源码默认值及 OWASP 2023 建议一致。此前自部署实例会被钳到 100000，实际强度约为默认值的三分之一。
 - 补全 v2.3.0 跨房间修复：`OfflineQueue.enqueue` 此前未把调用方传入的
   `roomId` 写进队列条目，`processQueuedOperations` 的跨链校验因此是死代码，
